@@ -200,8 +200,14 @@ class LowLightApp:
         return lbl_img, lbl_metrics
 
     def load_hybrid_model(self):
-        ckpt_path = "checkpoints/hybrid_best.pth"
-        if os.path.exists(ckpt_path):
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        candidates = [
+            os.path.join(base_dir, "checkpoints", "hybrid_best.pth"),
+            os.path.join(base_dir, "..", "checkpoints", "hybrid_best.pth"),
+            "checkpoints/hybrid_best.pth",
+        ]
+        ckpt_path = next((p for p in candidates if os.path.exists(p)), None)
+        if ckpt_path:
             try:
                 self.model = LightweightUNet().to(self.device)
                 self.model.load_state_dict(torch.load(ckpt_path, map_location=self.device))
@@ -215,11 +221,21 @@ class LowLightApp:
             self.load_image_file(path)
 
     def load_sample(self):
-        eval_dir = find_dataset_split("lol_dataset", ["eval15"])
-        samples = sorted(
-            glob.glob(os.path.join(eval_dir, "low", "*.png"))
-            + glob.glob(os.path.join(eval_dir, "low", "*.jpg"))
-        )
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        search_roots = [
+            os.path.join(base_dir, "lol_dataset"),
+            os.path.join(base_dir, "..", "lol_dataset"),
+            "lol_dataset",
+        ]
+        samples = []
+        for root_dir in search_roots:
+            eval_dir = find_dataset_split(root_dir, ["eval15"])
+            samples = sorted(
+                glob.glob(os.path.join(eval_dir, "low", "*.png"))
+                + glob.glob(os.path.join(eval_dir, "low", "*.jpg"))
+            )
+            if samples:
+                break
         if not samples:
             messagebox.showwarning("Warning", "Could not locate eval15 test images.")
             return
