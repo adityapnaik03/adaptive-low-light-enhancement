@@ -1,0 +1,23 @@
+# Python cache and checkpoints
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Dataset and large archives
+lol_dataset/
+dataset/
+*.zip
+
+# Duplicate submission / template artifacts
+Project-01/
+template_assets/
+
+# OS files
+.DS_Store
+Thumbs.db
